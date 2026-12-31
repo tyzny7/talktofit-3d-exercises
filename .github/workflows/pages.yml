@@ -1,0 +1,29 @@
+name: My app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build -- --base=/talktofit-3d-exercises/
+      - run: |
+          OUT=$(dirname "$(find . -name index.html -path '*dist*' -not -path '*/node_modules/*' | head -n1)")
+          [ -f "$OUT/data/catalog.json" ] || cp -r data "$OUT/"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.OUT }}
+      - uses: actions/deploy-pages@v4
