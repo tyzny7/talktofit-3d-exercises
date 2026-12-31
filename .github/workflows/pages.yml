@@ -21,7 +21,9 @@ jobs:
       - run: npm run build -- --base=/talktofit-3d-exercises/
       - run: |
           OUT=$(dirname "$(find . -name index.html -path '*dist*' -not -path '*/node_modules/*' | head -n1)")
-          [ -f "$OUT/data/catalog.json" ] || cp -r data "$OUT/"
+          rm -rf "$OUT/data"
+          cp -rL data "$OUT/data"
+          test -f "$OUT/data/catalog.json"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
       - uses: actions/upload-pages-artifact@v3
         with:
